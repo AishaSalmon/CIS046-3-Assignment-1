@@ -4,13 +4,16 @@ import "./Home.css";
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import SavedRecipeCard from "./SavedRecipeCard";
+import SavedExternalRecipeCard from "../components/SavedExternalRecipeCard";
 import Modal from "../components/modal/Modal";
 import ViewRecipe from "./ViewRecipe";
 import type { Recipe } from "../types/recipe";
-import { buildRecipePlatformShareUrl, copyRecipeShareUrl } from "../utils/recipeShare";
+import { buildRecipePlatformShareUrl, copyRecipeShareUrl, shareExternalRecipe } from "../utils/recipeShare";
 import type { RecipeShareTarget } from "../utils/recipeShare";
 import { getAuthHeaders, getAuthToken } from "../utils/auth";
 import SearchSortControls from "../components/SearchSortControls";
+import useSavedExternalRecipes from "../hooks/useSavedExternalRecipes";
+import type { SavedExternalRecipe } from "../types/externalRecipe";
 
 //the normalizeIngredients and normalizeRecipe functions are helper functions to convert the raw data from the backend into a format that the frontend can work with. 
 //They ensure that all necessary fields are populated, even if some data is missing from the source.
@@ -67,6 +70,8 @@ export default function SavedRecipes() {
     const [modalSuccess, setModalSuccess] = useState("");
     const [recipeQuery, setRecipeQuery] = useState("");
     const [recipeSort, setRecipeSort] = useState("newest");
+    const [externalShareFeedback, setExternalShareFeedback] = useState("");
+    const externalSavedRecipes = useSavedExternalRecipes();
 
     // The recipes can be searched and sorted based on different criteria.
     const filteredSortedRecipes = useMemo(() => {
@@ -106,6 +111,29 @@ export default function SavedRecipes() {
 
         return sorted;
     }, [recipes, recipeQuery, recipeSort]);
+
+    const filteredSortedExternalRecipes = useMemo(() => {
+        const query = recipeQuery.trim().toLowerCase();
+        const filtered = externalSavedRecipes.savedRecipes.filter((recipe) =>
+            recipe.recipeTitle.toLowerCase().includes(query),
+        );
+        const sorted = [...filtered];
+
+        sorted.sort((a, b) => {
+            if (recipeSort === "title-asc") {
+                return a.recipeTitle.localeCompare(b.recipeTitle);
+            }
+            if (recipeSort === "title-desc") {
+                return b.recipeTitle.localeCompare(a.recipeTitle);
+            }
+
+            const aTime = new Date(a.savedAt).getTime();
+            const bTime = new Date(b.savedAt).getTime();
+            return recipeSort === "oldest" ? aTime - bTime : bTime - aTime;
+        });
+
+        return sorted;
+    }, [externalSavedRecipes.savedRecipes, recipeQuery, recipeSort]);
 
 
     // always fetch the saved recipes when the component mounts.
@@ -194,6 +222,35 @@ export default function SavedRecipes() {
         setIsShareModalOpen(false);
     }
 
+    async function onShareExternalRecipe(recipe: SavedExternalRecipe) {
+        setExternalShareFeedback("");
+        try {
+            const result = await shareExternalRecipe(
+                recipe.externalRecipeId,
+                recipe.recipeTitle,
+            );
+            if (result === "shared") {
+                setExternalShareFeedback("Recipe shared.");
+            } else if (result === "copied") {
+                setExternalShareFeedback("RecipeNest recipe link copied.");
+            }
+        } catch (shareError) {
+            setExternalShareFeedback(
+                shareError instanceof Error
+                    ? shareError.message
+                    : "The recipe link could not be shared.",
+            );
+        }
+    }
+
+    function onUnsaveExternalRecipe(recipe: SavedExternalRecipe) {
+        void externalSavedRecipes.toggleSaved({
+            idMeal: recipe.externalRecipeId,
+            strMeal: recipe.recipeTitle,
+            strMealThumb: recipe.imageUrl,
+        });
+    }
+
 
     //the onDelete function handles the removal of a saved recipe form a user's saved recipe profile.
     async function onDelete(recipeId: number) {
@@ -255,6 +312,7 @@ export default function SavedRecipes() {
                         ]}
                     />
 
+                    <h2 className="saved-collection-heading">RecipeNest Community Recipes</h2>
                     {!loading && !error && filteredSortedRecipes.length === 0 && <p>No saved recipes found for your search.</p>}
 
                     {filteredSortedRecipes.map((recipe) => (
@@ -276,6 +334,73 @@ export default function SavedRecipes() {
                             }}
                         />
                     ))}
+
+                    <section
+                        className="external-saved-section"
+                        aria-labelledby="external-saved-title"
+                    >
+                        <div className="external-saved-section__heading">
+                            <div>
+                                <h2 id="external-saved-title">Saved from TheMealDB</h2>
+                                <p>External recipes are references and are not copied into RecipeNest.</p>
+                            </div>
+                        </div>
+                        {externalSavedRecipes.loading && (
+                            <p role="status">Loading saved TheMealDB recipes...</p>
+                        )}
+                        {externalSavedRecipes.error && (
+                            <div className="external-inline-error" role="alert">
+                                <span>{externalSavedRecipes.error}</span>
+                                <button
+                                    className="external-text-button"
+                                    type="button"
+                                    onClick={() => void externalSavedRecipes.reload()}
+                                    disabled={externalSavedRecipes.loading}
+                                >
+                                    Retry
+                                </button>
+                            </div>
+                        )}
+                        {externalSavedRecipes.message && (
+                            <p className="external-action-feedback" role="status">
+                                {externalSavedRecipes.message}
+                            </p>
+                        )}
+                        {externalShareFeedback && (
+                            <p
+                                className="external-action-feedback"
+                                role={
+                                    externalShareFeedback.includes("could not") ||
+                                    externalShareFeedback.includes("unavailable")
+                                        ? "alert"
+                                        : "status"
+                                }
+                            >
+                                {externalShareFeedback}
+                            </p>
+                        )}
+                        {!externalSavedRecipes.loading &&
+                            !externalSavedRecipes.error &&
+                            filteredSortedExternalRecipes.length === 0 && (
+                                <p>No saved TheMealDB recipes match this search.</p>
+                            )}
+                        {!externalSavedRecipes.loading &&
+                            filteredSortedExternalRecipes.length > 0 && (
+                                <div className="external-saved-grid">
+                                    {filteredSortedExternalRecipes.map((recipe) => (
+                                        <SavedExternalRecipeCard
+                                            key={`${recipe.provider}-${recipe.externalRecipeId}`}
+                                            recipe={recipe}
+                                            busy={externalSavedRecipes.saving}
+                                            onUnsave={onUnsaveExternalRecipe}
+                                            onShare={(selectedRecipe) =>
+                                                void onShareExternalRecipe(selectedRecipe)
+                                            }
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                    </section>
 
                     {/* //the view modal displays the details of a selected saved recipe along with feedback messages to user. */}
                     <Modal

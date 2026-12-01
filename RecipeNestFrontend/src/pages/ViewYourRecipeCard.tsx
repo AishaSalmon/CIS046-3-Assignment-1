@@ -24,21 +24,6 @@ export default function RecipeCard({
   onDelete,
   onShare,
 }: RecipeCardProps) {
-    //const API_URL = import.meta.env.VITE_API_URL;
-    // The profileImageSrc and recipeImageSrc variables determine the source URLs for the profile and recipe images, respectively.
-    // They handle both absolute and relative paths, falling back to default images if necessary.
-    // const profileImageSrc = recipe?.profileImageURL && typeof recipe.profileImageURL === "string"
-    //     ? (recipe.profileImageURL.startsWith("http")
-    //         ? recipe.profileImageURL
-    //         : `${new URL(API_URL).origin}${recipe.profileImageURL.startsWith("/") ? "" : "/"}${recipe.profileImageURL}`)
-    //     : DefaultProfile;
-    
-    // const recipeImageSrc = recipe?.recipeImageURL && typeof recipe.recipeImageURL === "string"
-    //     ? (recipe.recipeImageURL.startsWith("http")
-    //         ? recipe.recipeImageURL
-    //         : `${new URL(API_URL).origin}${recipe.recipeImageURL.startsWith("/") ? "" : "/"}${recipe.recipeImageURL}`)
-    //     : DefaultRecipeImage;
-
     const profileImageSrc =
     typeof recipe?.profileImageURL === "string"
         ? getImageUrl(recipe.profileImageURL) || DefaultProfile

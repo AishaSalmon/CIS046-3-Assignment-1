@@ -40,10 +40,23 @@ namespace RecipeNest.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetMealById(string id)
         {
+            if (!int.TryParse(id, out int mealId) || mealId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid recipe ID."
+                });
+            }
+
             var meal = await _mealDbService.GetMealByIdAsync(id);
 
             if (meal == null)
-                return NotFound("Recipe not found.");
+            {
+                return NotFound(new
+                {
+                    message = "Recipe not found."
+                });
+            }
 
             return Ok(meal);
         }

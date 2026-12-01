@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import RN_logo from "../assets/RecipeNest.png";
 import "../pages/Home.css";
 import { Link } from "react-router-dom";
-import { Home, ChefHat, Bookmark, Plus, LogOutIcon, Settings, CircleQuestionMark, Info } from "lucide-react";
+import { Home, ChefHat, Bookmark, Plus, LogOutIcon, Settings, CircleQuestionMark, Info, Compass } from "lucide-react";
 
 //TThe HomeLayoutProps type defines the structure of the properties that the home layout expects to receive, including the top layer and page content.
 //The props are both react components, passed as JSX elements, to be rendered in the top panel and page content sections of the home layout, respectively.
@@ -28,10 +28,11 @@ export default function HomeLayout({topLayer, pageContent}: HomeLayoutProps){
                  {/* //navigation links */}
                 <div className="links">
                     <ul>
-                        <li><Home size={25} style={{marginRight: "16px"}}/><Link to="/dashboard">Dashboard</Link></li>
-                        <li><ChefHat size={25} style={{marginRight: "16px"}}/><Link to="/chef-list">Chef List</Link></li>
-                        <li><Bookmark size={25} style={{marginRight: "16px"}}/><Link to="/saved-recipes">Saved Recipes</Link></li>
+                        <li><Compass size={25} style={{marginRight: "16px"}}/><Link to="/discover-recipes">Discover Recipes</Link></li>
                         <li><Plus size={25} style={{marginRight: "16px"}}/><Link to="/manage-recipes">Manage Recipes</Link></li>
+                        <li><Bookmark size={25} style={{marginRight: "16px"}}/><Link to="/saved-recipes">Saved Recipes</Link></li>
+                        <li><ChefHat size={25} style={{marginRight: "16px"}}/><Link to="/chef-list">Chef List</Link></li>
+                        <li><Home size={20} style={{marginRight: "16px"}}/><Link to="/dashboard">Dashboard</Link></li>
                     </ul>
                 </div>
                 

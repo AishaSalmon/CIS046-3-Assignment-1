@@ -332,6 +332,48 @@ namespace RecipeNest.Migrations
                     b.ToTable("RecipeIngredients");
                 });
 
+            modelBuilder.Entity("RecipeNest.Models.SavedExternalRecipe", b =>
+                {
+                    b.Property<int>("SavedExternalRecipeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SavedExternalRecipeId"));
+
+                    b.Property<string>("ExternalRecipeId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("RecipeTitle")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("SavedExternalRecipeId");
+
+                    b.HasIndex("UserId", "Provider", "ExternalRecipeId")
+                        .IsUnique();
+
+                    b.ToTable("SavedExternalRecipes");
+                });
+
             modelBuilder.Entity("RecipeNest.Models.SavedRecipe", b =>
                 {
                     b.Property<int>("SavedRecipeId")
@@ -546,6 +588,17 @@ namespace RecipeNest.Migrations
                         .IsRequired();
 
                     b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("RecipeNest.Models.SavedExternalRecipe", b =>
+                {
+                    b.HasOne("RecipeNest.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("RecipeNest.Models.SavedRecipe", b =>

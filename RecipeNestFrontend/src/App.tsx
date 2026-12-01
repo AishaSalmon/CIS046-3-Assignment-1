@@ -17,6 +17,8 @@ import Dashboard from "./pages/Dashboard";
 import SavedRecipes from "./pages/SavedRecipes";
 import ViewYourRecipe from "./pages/ViewYourRecipe";
 import ChefRecipes from "./pages/ChefRecipes.tsx";
+import DiscoverRecipes from "./pages/DiscoverRecipes";
+import ExternalRecipeDetails from "./pages/ExternalRecipeDetails";
 import { ThemeProvider } from "./components/context/ThemeContext.tsx";
 
 // The main App component that sets up the routing and theme context for the application.
@@ -40,6 +42,8 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />}/>
           <Route path="/saved-recipes" element={<SavedRecipes />}/>
           <Route path="/view-your-recipe" element={<ViewYourRecipe />}/>
+          <Route path="/discover-recipes" element={<DiscoverRecipes />} />
+          <Route path="/discover-recipes/:id" element={<ExternalRecipeDetails />} />
           <Route path="/chef-recipes/:chefId" element={<ChefRecipes />} />
         </Routes>
       </BrowserRouter>

@@ -13,6 +13,41 @@ export async function copyRecipeShareUrl(recipeId: number): Promise<string> {
     return shareUrl;
 }
 
+export type ExternalShareResult = "shared" | "copied" | "cancelled";
+
+export function buildExternalRecipeShareUrl(externalRecipeId: string): string {
+    return `${window.location.origin}/discover-recipes/${encodeURIComponent(externalRecipeId)}`;
+}
+
+export async function shareExternalRecipe(
+    externalRecipeId: string,
+    recipeTitle: string,
+): Promise<ExternalShareResult> {
+    const url = buildExternalRecipeShareUrl(externalRecipeId);
+
+    if (typeof navigator.share === "function") {
+        try {
+            await navigator.share({
+                title: recipeTitle,
+                text: `Check out ${recipeTitle} on RecipeNest.`,
+                url,
+            });
+            return "shared";
+        } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") {
+                return "cancelled";
+            }
+        }
+    }
+
+    if (!navigator.clipboard?.writeText) {
+        throw new Error("Sharing and clipboard access are unavailable in this browser.");
+    }
+
+    await navigator.clipboard.writeText(url);
+    return "copied";
+}
+
 //This function builds the share URL for a given recipe and target platform.
 //It allows for reusability of code, so that if the share URL format changes in the future, it can be updated in one place without needing to modify the sharing logic for each platform.
 //It is also designed to avoid code duplication in each file where it is needed.
