@@ -9,6 +9,7 @@ using System.Text;
 using Amazon.S3;
 using Amazon.Runtime;
 using RecipeNest.Services;
+using RecipeNest.Services.ExternalRecipes;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<RecipeNestDbContext>(options =>
 builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<RecipeNestDbContext>()
     .AddDefaultTokenProviders();
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -89,6 +91,20 @@ builder.Services.AddAuthentication(options =>
                 ? null
                 : new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
+    });
+
+builder.Services.AddHttpClient<ITheMealDbService, TheMealDbService>(
+    (serviceProvider, client) =>
+    {
+        var configuration = serviceProvider
+            .GetRequiredService<IConfiguration>();
+
+        var baseUrl = configuration["TheMealDb:BaseUrl"]
+            ?? throw new InvalidOperationException(
+                "TheMealDB base URL is missing.");
+
+        client.BaseAddress = new Uri(baseUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
     });
 
 
