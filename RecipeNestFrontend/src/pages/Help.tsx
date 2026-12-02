@@ -22,10 +22,11 @@ export default function Help(){
                             <h1>To begin:</h1>
                             <ol>
                                 <li>Register a new account using your email and a chosen password.</li>
-                                <li>Login using your registered credentials.</li>
+                                <li>Login using your registered credentials or continue with Google.</li>
                                 <li>Set up your profile by adding a profile picture, writing a bio, and sharing your culinary interests.</li>
                                 <li>Update your profile and preferences to personalize your experience.</li>
                                 <li>Start sharing your recipes with other users and explore recipes shared by other chefs!</li>
+                                <li>Use <b>Discover Recipes</b> to find and save external recipes from TheMealDB.</li>
                                 <li>Easily update your recipes and manage your content.</li>
                                 <li>Access discussions to engage with other members and exchange cooking tips.</li>
                                 <li>Share and participate in discussions to engage with other members and exchange cooking tips.</li>
@@ -43,6 +44,19 @@ export default function Help(){
                                 <li>Fill in your name and any other required details.</li>
                                 <li>By clicking <b>Register</b>, you agree to our terms and conditions and privacy policy.</li>
                                 <li>Click <b>Register</b> to complete the registration process.</li>
+                            </ol>
+                        </section>
+
+                        <section>
+                            <h1>How do I log in with Google?</h1>
+                            <p>To log in to RecipeNest using your Google account, follow these steps:</p>
+                            <ol>
+                                <li>Go to the <b>Log in</b> page.</li>
+                                <li>Choose the <b>Continue with Google</b> option below the email and password form.</li>
+                                <li>Select or enter the Google account you want to use.</li>
+                                <li>Review the Google sign-in prompt and approve access if requested.</li>
+                                <li>Once Google authentication is complete, you will return to RecipeNest and be logged in.</li>
+                                <li>If the sign-in is unsuccessful, try again or use the email and password fields to log in.</li>
                             </ol>
                         </section>
 
@@ -89,6 +103,33 @@ export default function Help(){
                             <p>On RecipeNest, you can explore a wide variety of recipes shared by other users. 
                                 <br/>To use a recipe, simply click on it to view the full details, including ingredients, instructions, and any additional notes from the author. 
                                 <br/>You can also save your favorite recipes for easy access later.</p>
+                        </section>
+
+                        <section>
+                            <h1>How do I discover external recipes?</h1>
+                            <p>To explore recipes from TheMealDB, follow these steps:</p>
+                            <ol>
+                                <li>Click <b>Discover Recipes</b> on the side navigation bar.</li>
+                                <li>Search for a recipe by entering a recipe name and clicking <b>Search</b>.</li>
+                                <li>Alternatively, filter results by ingredient, cuisine, or category.</li>
+                                <li>Use <b>Surprise Me</b> to open a randomly selected recipe.</li>
+                                <li>Click a recipe card to view the image, ingredients, instructions, category, cuisine, and available video or source links.</li>
+                                <li>Use <b>Clear filters</b> to remove the current search or filter and start again.</li>
+                            </ol>
+                            <p>Searches and filters are applied one at a time. External recipes remain separate from recipes created by RecipeNest users.</p>
+                        </section>
+
+                        <section>
+                            <h1>How do I save or share an external recipe?</h1>
+                            <p>To save or share a recipe discovered from TheMealDB, follow these steps:</p>
+                            <ol>
+                                <li>Open a recipe from <b>Discover Recipes</b> or use its recipe card.</li>
+                                <li>Log in if prompted. You can log in with your email and password or choose <b>Continue with Google</b>.</li>
+                                <li>Click <b>Save Recipe</b> to add it to your saved recipes.</li>
+                                <li>Click the saved button again to remove the recipe from your saved collection.</li>
+                                <li>Open <b>Saved Recipes</b> to find it under <b>Saved from TheMealDB</b>.</li>
+                                <li>Click <b>Share</b> on a recipe card or recipe details page to share or copy a RecipeNest link. Sharing does not require you to log in.</li>
+                            </ol>
                         </section>
 
                         <section>
