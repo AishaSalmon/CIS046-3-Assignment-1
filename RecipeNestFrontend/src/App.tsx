@@ -20,6 +20,7 @@ import ChefRecipes from "./pages/ChefRecipes.tsx";
 import DiscoverRecipes from "./pages/DiscoverRecipes";
 import ExternalRecipeDetails from "./pages/ExternalRecipeDetails";
 import { ThemeProvider } from "./components/context/ThemeContext.tsx";
+import ProtectedRoute from "./components/ProtectedRoute.tsx";
 
 // The main App component that sets up the routing and theme context for the application.
 // The themeprovider wraps the entire application so that when the theme is toggled, the change appears on all pages in the application. 
@@ -29,22 +30,25 @@ function App() {
     <ThemeProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/about" element={<About />}/>
-          <Route path="/help" element={<Help />}/>
-          <Route path="/settings" element={<Settings />}/>
-          <Route path="/manage-recipes" element={<ManageRecipes />}/>
-          <Route path="/sign-out" element={<SignOut />}/>
-          <Route path="/chef-list" element={<ChefList />}/>
-          <Route path="/dashboard" element={<Dashboard />}/>
-          <Route path="/saved-recipes" element={<SavedRecipes />}/>
-          <Route path="/view-your-recipe" element={<ViewYourRecipe />}/>
-          <Route path="/discover-recipes" element={<DiscoverRecipes />} />
-          <Route path="/discover-recipes/:id" element={<ExternalRecipeDetails />} />
-          <Route path="/chef-recipes/:chefId" element={<ChefRecipes />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />}/>
+            <Route path="/help" element={<Help />}/>
+            <Route path="/settings" element={<Settings />}/>
+            <Route path="/manage-recipes" element={<ManageRecipes />}/>
+            <Route path="/sign-out" element={<SignOut />}/>
+            <Route path="/chef-list" element={<ChefList />}/>
+            <Route path="/dashboard" element={<Dashboard />}/>
+            <Route path="/saved-recipes" element={<SavedRecipes />}/>
+            <Route path="/view-your-recipe" element={<ViewYourRecipe />}/>
+            <Route path="/discover-recipes" element={<DiscoverRecipes />} />
+            <Route path="/discover-recipes/:id" element={<ExternalRecipeDetails />} />
+            <Route path="/chef-recipes/:chefId" element={<ChefRecipes />} />
+          </Route>          
         </Routes>
       </BrowserRouter>
     </ThemeProvider>

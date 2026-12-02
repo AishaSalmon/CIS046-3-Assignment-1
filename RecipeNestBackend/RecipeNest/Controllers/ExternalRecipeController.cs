@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using RecipeNest.Services.ExternalRecipes;
 using RecipeNest.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RecipeNest.Controllers
 {
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ExternalRecipeController : ControllerBase

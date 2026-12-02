@@ -29,8 +29,8 @@ export default function HomeLayout({topLayer, pageContent}: HomeLayoutProps){
                 <div className="links">
                     <ul>
                         <li><Compass size={25} style={{marginRight: "16px"}}/><Link to="/discover-recipes">Discover Recipes</Link></li>
-                        <li><Plus size={25} style={{marginRight: "16px"}}/><Link to="/manage-recipes">Manage Recipes</Link></li>
                         <li><Bookmark size={25} style={{marginRight: "16px"}}/><Link to="/saved-recipes">Saved Recipes</Link></li>
+                        <li><Plus size={25} style={{marginRight: "16px"}}/><Link to="/manage-recipes">Manage Recipes</Link></li>
                         <li><ChefHat size={25} style={{marginRight: "16px"}}/><Link to="/chef-list">Chef List</Link></li>
                         <li><Home size={20} style={{marginRight: "16px"}}/><Link to="/dashboard">Dashboard</Link></li>
                     </ul>

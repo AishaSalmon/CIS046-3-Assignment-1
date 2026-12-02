@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using RecipeNest.Interfaces;
@@ -14,6 +15,7 @@ using System.Text;
 //This controller has two main endpoints: /register for user registration and /login for user login.
 namespace RecipeNest.Controllers
 {
+    [AllowAnonymous]
     [ApiController] //This indicates that this controller will be used to handle API requests and responses.
     [Route("api/[controller]")] //THis defines the base route for all endpoints in this controller. For this controller, the base routh will be /api/auth.
     public class AuthController : ControllerBase
@@ -33,6 +35,7 @@ namespace RecipeNest.Controllers
 
 
         //The register endpoint defined by a POST request. /api/auth/register.
+        [AllowAnonymous]
         [HttpPost("register")]
         //This is an asychronous method that takes a RegisterDto object as input, which contains the user's registration details and passes it to the UserManager to create a new user.
         //if the request is sucessful, it returns an OK response else, a BadRequest response with the errors from the Microsoft.AspNetCore.Mvc namespace.
@@ -58,6 +61,7 @@ namespace RecipeNest.Controllers
 
 
         //The login endpoint defined by a POST request. /api/auth/login.
+        [AllowAnonymous]
         [HttpPost("login")]
         //This is an asynchronous method that takes a LoginDto object as input, which contains the user's login credentials. It checks if the user exists and if the password is correct using the UserManager.
         //If the credientials tally with the stored user data, it generates a JWT token for the user and return an OK response with the token and user details. If not, it generates an error message.
@@ -84,6 +88,7 @@ namespace RecipeNest.Controllers
 
         //This is the forgot password endpoint defined by a POST request. It checks for the existence of an already registered user.
         //If the user exists, a reset link would be sent to their email address. The reset link contains a token that allows the user to reset their password securely.
+        [AllowAnonymous]
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
@@ -119,6 +124,7 @@ namespace RecipeNest.Controllers
         //It is an asynchronous method that takes a ResetPasswordDto object as input.
         //Usermanager confirms if the user exists and use the credentials passed through the dto to change the password.
         //If the password is successfully updated, it returns an OK response with a success message.
+        [AllowAnonymous]
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
