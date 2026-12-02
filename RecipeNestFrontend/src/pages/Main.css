@@ -178,6 +178,31 @@ input:focus{
   margin: 20px;
 }
 
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #d1d5db;
+}
+
+.auth-divider span {
+    font-size: 13px;
+    color: #888;
+}
+
+.google-login-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
 
 .btnPrimary:hover{
   filter: brightness(0.95);

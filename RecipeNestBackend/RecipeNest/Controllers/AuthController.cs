@@ -8,6 +8,7 @@ using RecipeNest.Models.DTOs;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Google.Apis.Auth;
 
 
 //This is the controller responsible for handling user authentication, including registration and login functionalities.
@@ -83,6 +84,135 @@ namespace RecipeNest.Controllers
                 email = user.Email,
                 user.FirstName,
                 user.LastName,
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("google-login")]
+        public async Task<IActionResult> GoogleLogin(GoogleLoginDto dto)
+        {
+            var clientId = _config["GoogleAuth:ClientId"];
+
+            if (string.IsNullOrWhiteSpace(clientId))
+            {
+                return Problem(
+                    "Google authentication is not configured.",
+                    statusCode: 500
+                );
+            }
+
+            if (string.IsNullOrWhiteSpace(_config["JWT:SecretKey"]))
+            {
+                return Problem(
+                    "JWT signing is not configured.",
+                    statusCode: 500
+                );
+            }
+
+            // Validate the ID token received from Google.
+            GoogleJsonWebSignature.Payload payload;
+
+            try
+            {
+                payload = await GoogleJsonWebSignature.ValidateAsync(
+                    dto.IdToken,
+                    new GoogleJsonWebSignature.ValidationSettings
+                    {
+                        Audience = new[] { clientId }
+                    }
+                );
+            }
+            catch (InvalidJwtException)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid or expired Google token."
+                });
+            }
+
+            // Ensure Google has verified the email address.
+            if (!payload.EmailVerified ||
+                string.IsNullOrWhiteSpace(payload.Email) ||
+                string.IsNullOrWhiteSpace(payload.Subject))
+            {
+                return Unauthorized(new
+                {
+                    message = "Google account could not be verified."
+                });
+            }
+
+            // Check whether this Google account is already linked.
+            var user = await _userManager.FindByLoginAsync(
+                "Google",
+                payload.Subject
+            );
+
+            if (user == null)
+            {
+                // Check whether the email already belongs to an account.
+                var existingUser = await _userManager.FindByEmailAsync(
+                    payload.Email
+                );
+
+                if (existingUser != null)
+                {
+                    return Conflict(new
+                    {
+                        message = "An account with this email already exists. " +
+                                  "Please sign in using your existing login method."
+                    });
+                }
+
+                // Create a new RecipeNest user.
+                user = new User
+                {
+                    UserName = payload.Email,
+                    Email = payload.Email,
+                    FirstName = payload.GivenName ?? "",
+                    LastName = payload.FamilyName ?? "",
+                    EmailConfirmed = true,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+
+                // Create the account without a local password.
+                var createResult = await _userManager.CreateAsync(user);
+
+                if (!createResult.Succeeded)
+                {
+                    return BadRequest(createResult.Errors);
+                }
+
+                // Associate the RecipeNest account with Google.
+                var loginInfo = new UserLoginInfo(
+                    "Google",
+                    payload.Subject,
+                    "Google"
+                );
+
+                var loginResult = await _userManager.AddLoginAsync(
+                    user,
+                    loginInfo
+                );
+
+                if (!loginResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    return BadRequest(loginResult.Errors);
+                }
+            }
+
+            // Generate RecipeNest's own JWT.
+            var token = GenerateJwtToken(user);
+
+            return Ok(new
+            {
+                token,
+                email = user.Email,
+                user.FirstName,
+                user.LastName
             });
         }
 

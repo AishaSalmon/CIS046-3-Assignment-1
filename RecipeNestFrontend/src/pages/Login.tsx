@@ -5,6 +5,7 @@ import Modal from "../components/modal/Modal";
 import Register from "./Register";
 import AuthLayout from "../components/AuthLayout";
 import { saveAuthToken } from "../utils/auth";
+import { GoogleLogin } from "@react-oauth/google";
 
 
 //The login page allows users to log in to their account using their email and password. It also provides a link for users who have forgotten their password and an option to create a new account.
@@ -52,12 +53,60 @@ export default function Login() {
                 );
             }
             navigate("/", { replace: true });
+
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unexpected error");
         } finally {
             setLoading(false);
         }
     }
+
+    async function handleGoogleLogin(idToken: string) {
+                setError("");
+                setLoading(true);
+
+                try {
+                    const res = await fetch(
+                        `${API_URL}/auth/google-login`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ idToken })
+                        }
+                    );
+
+                    const data = await res.json().catch(() => null);
+
+                    if (!res.ok) {
+                        throw new Error(
+                            data?.message || "Google login failed."
+                        );
+                    }
+
+                    if (!data?.token) {
+                        throw new Error(
+                            "No authentication token returned."
+                        );
+                    }
+
+                    // Store RecipeNest's JWT.
+                    saveAuthToken(data.token);
+
+                    // Redirect the authenticated user.
+                    navigate("/", { replace: true });
+
+                } catch (err) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Google authentication failed."
+                    );
+                } finally {
+                    setLoading(false);
+                }
+            }
 
     return(
         <AuthLayout
@@ -92,6 +141,31 @@ export default function Login() {
                     </button>
                     {error && <p style={{ color: "crimson" }}>{error}</p>}
                 </form>
+
+                <div className="auth-divider">
+                    <span>OR</span>
+                </div>
+
+                <div className="google-login-container">
+                    <GoogleLogin
+                        onSuccess={(credentialResponse) => {
+                            if (credentialResponse.credential) {
+                                handleGoogleLogin(
+                                    credentialResponse.credential
+                                );
+                            } else {
+                                setError("No Google credential received.");
+                            }
+                        }}
+                        onError={() => {
+                            setError("Google sign-in failed.");
+                        }}
+                        text="continue_with"
+                        shape="rectangular"
+                        theme="outline"
+                        size="large"
+                    />
+                </div>
 
 
                 <Link
