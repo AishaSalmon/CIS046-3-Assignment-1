@@ -20,22 +20,6 @@ export default function ViewRecipe({
   error = "",
   success = "",
 }: ViewRecipeProps) {
-    //const API_URL = import.meta.env.VITE_API_URL;
-
-    //the variables profileImageSrc and recipeImageSrc are responsible for determining the correct image URLs for the chef's profile picture and the recipe image, respectively.
-    // They handle cases where the URLs may be relative paths or absolute URLs, and they provide default images if no valid URLs are available.
-    // const profileImageSrc = recipe?.profileImageURL && typeof recipe.profileImageURL === "string"
-    //     ? (recipe.profileImageURL.startsWith("http")
-    //         ? recipe.profileImageURL
-    //         : `${new URL(API_URL).origin}${recipe.profileImageURL.startsWith("/") ? "" : "/"}${recipe.profileImageURL}`)
-    //     : DefaultProfile;
-    
-    // const recipeImageSrc = recipe?.recipeImageURL && typeof recipe.recipeImageURL === "string"
-    //     ? (recipe.recipeImageURL.startsWith("http")
-    //         ? recipe.recipeImageURL
-    //         : `${new URL(API_URL).origin}${recipe.recipeImageURL.startsWith("/") ? "" : "/"}${recipe.recipeImageURL}`)
-    //     : DefaultRecipeImage;
-
     const profileImageSrc =
     typeof recipe?.profileImageURL === "string"
         ? getImageUrl(recipe.profileImageURL) || DefaultProfile

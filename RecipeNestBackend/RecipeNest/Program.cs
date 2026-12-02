@@ -10,17 +10,22 @@ using Amazon.S3;
 using Amazon.Runtime;
 using RecipeNest.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddDbContext<RecipeNestDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("RecipeNestDatabase")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("RecipeNestDatabase"),
+        sqlServerOptions => sqlServerOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
+            errorNumbersToAdd: null)));
 
 builder.Services.AddIdentity<User, IdentityRole>()
     .AddEntityFrameworkStores<RecipeNestDbContext>()
     .AddDefaultTokenProviders();
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -71,53 +76,72 @@ builder.Services.Configure<IdentityOptions>(options =>
 });
 
 
+var jwtSecret = builder.Configuration["JWT:SecretKey"];
+
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException(
+        "JWT secret key is missing.");
+}
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = "JwtBearer";
     options.DefaultChallengeScheme = "JwtBearer";
 })
-    .AddJwtBearer("JwtBearer", options =>
+.AddJwtBearer("JwtBearer", options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        var jwtSecret = builder.Configuration["JWT:SecretKey"];
-        options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = !string.IsNullOrWhiteSpace(jwtSecret),
-            IssuerSigningKey = string.IsNullOrWhiteSpace(jwtSecret)
-                ? null
-                : new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
-        };
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtSecret))
+    };
+});
+
+builder.Services.AddHttpClient<ITheMealDbService, TheMealDbService>(
+    (serviceProvider, client) =>
+    {
+        var configuration = serviceProvider
+            .GetRequiredService<IConfiguration>();
+
+        var baseUrl = configuration["TheMealDb:BaseUrl"]
+            ?? throw new InvalidOperationException(
+                "TheMealDB base URL is missing.");
+
+        client.BaseAddress = new Uri(baseUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
     });
 
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReact",
-        policy =>
-        {
-            policy.WithOrigins(
-                      "http://localhost:5173",
-                      "https://localhost:5173",
-                      "http://127.0.0.1:5173",
-                      "https://127.0.0.1:5173",
-                      "https://recipenest.pages.dev",
-                      "https://ff56a22c.recipenest.pages.dev",
-                      "https://recipenest.pages.dev")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        });
-});
-
-builder.Services.AddHttpClient<TheMealDbService>(client =>
-{
-    client.BaseAddress = new Uri(
-        "https://www.themealdb.com/api/json/v1/1/"
-    );
+    options.AddPolicy("AllowReact", policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:5173",
+            "https://localhost:5173",
+            "http://127.0.0.1:5173",
+            "https://127.0.0.1:5173",
+            "https://recipenest.pages.dev",
+            "https://ff56a22c.recipenest.pages.dev")
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    });
 });
 
 var app = builder.Build();
+
+//using (var scope = app.Services.CreateScope())
+//{
+//    var dbContext = scope.ServiceProvider
+//        .GetRequiredService<RecipeNestDbContext>();
+
+//    dbContext.Database.Migrate();
+//}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -45,12 +45,13 @@ export default function Login() {
             }
 
             saveAuthToken(token);
-
             if (data?.user) {
-                localStorage.setItem("recipenest_user", JSON.stringify(data.user));
+                localStorage.setItem(
+                    "recipenest_user",
+                    JSON.stringify(data.user)
+                );
             }
-
-            navigate("/");
+            navigate("/", { replace: true });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unexpected error");
         } finally {

@@ -19,6 +19,7 @@ namespace RecipeNest.Data
         public DbSet<Recipe> Recipes { get; set; }
         public DbSet<RecipeIngredient> RecipeIngredients { get; set; }
         public DbSet<SavedRecipe> SavedRecipes { get; set; }
+        public DbSet<SavedExternalRecipe> SavedExternalRecipes { get; set; }
         public DbSet<Discussion> Discussions { get; set; }
         public DbSet<DiscussionLikes> DiscussionLikes { get; set; }
 
@@ -58,6 +59,40 @@ namespace RecipeNest.Data
                 .WithMany(r => r.SavedRecipes)
                 .HasForeignKey(sr => sr.RecipeId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .HasIndex(sr => new
+                {
+                    sr.UserId,
+                    sr.Provider,
+                    sr.ExternalRecipeId
+                })
+                .IsUnique();
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .Property(sr => sr.ExternalRecipeId)
+                .HasMaxLength(64)
+                .IsRequired();
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .Property(sr => sr.Provider)
+                .HasMaxLength(32)
+                .IsRequired();
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .Property(sr => sr.RecipeTitle)
+                .HasMaxLength(250)
+                .IsRequired();
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .Property(sr => sr.ImageUrl)
+                .HasMaxLength(2048);
+
+            modelBuilder.Entity<SavedExternalRecipe>()
+                .HasOne(sr => sr.User)
+                .WithMany()
+                .HasForeignKey(sr => sr.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
 
             //Here, the relationship between user and chef profile is one to one.
